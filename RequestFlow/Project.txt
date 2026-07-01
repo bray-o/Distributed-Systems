@@ -1,0 +1,15 @@
+Project Report
+
+What It Is
+
+RequestFlow is a distributed rate limiter that protects microservices from being overwhelmed. Unlike simple in-memory rate limiters that reset when a server restarts, RequestFlow coordinates limits across multiple service instances using Redis as shared state. It implements three algorithms — token bucket, sliding window, and leaky bucket — so teams can choose the strategy that matches their traffic pattern.
+
+How It Works
+
+Each service instance runs RequestFlow as a sidecar. When a request arrives, the sidecar checks the Redis-backed counter for that client. If the client is within their limit, the counter increments and the request proceeds. If the client has exceeded their limit, the request is rejected with a 429 status. Because Redis is shared, all instances see the same counters — a client can't bypass limits by spreading requests across servers.
+
+Three algorithms serve different needs. Token bucket allows short bursts above the steady rate — good for APIs that handle occasional spikes. Sliding window provides smooth, precise limiting — good for expensive endpoints. Leaky bucket processes requests at a constant rate — good for background job queues.
+
+Why Brian Built It
+
+Rate limiting seems simple until you have multiple servers. A client hitting 100 requests per second might send 50 to server A and 50 to server B. If each server tracks independently, both see 50 requests and allow them. The client gets 100 requests through despite a 50-per-server limit. Distributed rate limiting fixes this — Redis provides a single source of truth that all instances check

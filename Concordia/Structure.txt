@@ -1,0 +1,20 @@
+concordia/
+├── README.md
+├── requirements.txt
+├── simulations/
+│   ├── raft/
+│   │   ├── raft.py              # Raft simulation
+│   │   └── raft.md              # Raft explained
+│   ├── paxos/
+│   │   ├── paxos.py             # Paxos simulation
+│   │   └── paxos.md             # Paxos explained
+│   └── gossip/
+│       ├── gossip.py            # Gossip simulation
+│       └── gossip.md            # Gossip explained
+├── shared/
+│   ├── node.py                  # Base node class
+│   ├── network.py               # Simulated network with delays, drops, partitions
+│   └── visualizer.py            # Pygame visualization engine
+└── docs/
+    ├── what-is-consensus.md     # The problem these algorithms solve
+    └── comparison.md            # Raft vs Paxos vs Gossip — when to use which

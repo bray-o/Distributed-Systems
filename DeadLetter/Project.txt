@@ -1,0 +1,17 @@
+## deadletter
+
+### Project Report
+
+**What It Is**
+
+DeadLetter is a dead letter queue manager for message-driven systems. When a message fails processing — a malformed payload, a downstream service outage, a timeout — it doesn't disappear. It lands in a dead letter queue where DeadLetter captures it, stores it, and provides a dashboard for inspection, retry, or manual discard.
+
+**How It Works**
+
+DeadLetter connects to RabbitMQ or Kafka as a consumer of dead letter queues. Every failed message is captured with its original payload, headers, routing key, failure timestamp, and the error that caused the failure. Messages appear in a React dashboard sorted by age — oldest failures first, because those represent the longest-standing problems.
+
+Operators can inspect any message to see its full content and failure history. They can retry individual messages with configurable backoff, retry all messages matching a pattern, or discard messages that are no longer relevant. Every action is logged for audit. The system prevents silent message loss — the worst failure mode in event-driven architectures.
+
+**Why Brian Built It**
+
+I've debugged production systems where messages were disappearing and nobody knew why. The queue showed zero pending. The workers showed zero errors. But customers were missing order confirmations because messages were failing silently and being dropped. DeadLetter makes failure visible. Every dead message is a conversation — what went wrong, when, and what do we do about it?

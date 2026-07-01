@@ -1,0 +1,126 @@
+Concordia — Visualizing How Distributed Systems Agree
+
+A Project by Brian Ogolla Oduor
+
+---
+
+The Problem That Fascinates Me
+
+Imagine five friends trying to decide where to eat dinner. No one is the boss. Everyone has to agree. They're all texting each other, but some texts get delayed, some get lost, and one friend fell asleep.
+
+How do they reach a decision?
+
+Now replace those five friends with five servers in different data centers. Replace "where to eat" with "what's the current balance of this bank account." The messages are network packets. The delays are real. Servers crash. The network partitions — half the servers can't reach the other half. And somehow, through all of this chaos, they have to agree on the answer. Not most of them. All of them. And the answer has to be correct.
+
+This is the consensus problem. It's one of the hardest problems in computer science. The algorithms that solve it — Raft, Paxos, Gossip — are notoriously difficult to understand. The papers that describe them are dense. The implementations are complex. Most developers go their entire careers using systems built on consensus without ever understanding how the magic actually works.
+
+I couldn't accept that. I build distributed systems. I've implemented Raft in production. I've debugged consensus failures at 2 AM when a leader election went wrong and half the cluster split off. I learned these algorithms the hard way — by reading the papers, building them, breaking them, fixing them, and watching them run.
+
+Concordia is how I share that understanding. It's not a paper. It's not a lecture. It's a living, visual simulation of each algorithm. You don't read about consensus. You watch it happen.
+
+---
+
+How It Works (Step by Step)
+
+Step 1: You pick an algorithm.
+
+Raft, Paxos, or Gossip. Each is a self-contained simulation. You don't need to install anything beyond Python and Pygame. You run one command and the simulation starts.
+
+Step 2: You watch the simulation run.
+
+Nodes appear as colored circles on the screen. Messages fly between them as animated lines. Leaders are highlighted with a distinct color. Logs grow entry by entry as values are committed. The simulation runs at a speed you can follow — fast enough to see patterns, slow enough to understand what's happening.
+
+Step 3: You break things.
+
+This is where the learning happens. Click on the leader node — it disappears. Crashed. Now watch. The remaining nodes detect the timeout. An election begins. Candidates request votes. A new leader emerges. The system recovers. No data was lost. You just watched Raft's leader election happen in real time.
+
+Add a network delay and watch messages stack up. Partition the network so half the nodes can't reach the other half. See how each algorithm responds differently to the same failure. Raft elects a new leader. Gossip keeps spreading information through whatever connections remain. Paxos... well, you'll see why Raft was invented.
+
+Step 4: You read the explanation.
+
+Every simulation comes with a Markdown document explaining what you just watched. The document references specific moments from the simulation — "When the leader crashed, you saw the followers time out after 300ms. That timeout is randomized between 150ms and 300ms to prevent split votes." The theory is connected directly to the visual experience you just had.
+
+---
+
+The Algorithms Included
+
+Algorithm What It Teaches
+Raft Leader election, log replication, safety guarantees. Designed to be understandable. The most widely used consensus algorithm today — etcd, Consul, TiKV all use it.
+Paxos The original consensus algorithm. Harder to understand but historically foundational. You'll see why Raft was invented after struggling with Paxos's multi-phase protocol.
+Gossip Probabilistic information spreading. No leader. No elections. Nodes randomly talk to neighbors until eventually everyone knows everything. Used by Cassandra, Riak, and Bitcoin's peer discovery.
+
+---
+
+Tools I Used
+
+Tool What It's For
+Python The simulation engine. Each algorithm is a standalone Python module. No frameworks. No dependencies beyond Pygame.
+Pygame Renders the visualization — nodes, messages, leader indicators, log entries. Lightweight, fast, runs on anything.
+Markdown Documentation for each algorithm. Written to be read after watching the simulation.
+
+---
+
+The Project Structure
+
+```
+concordia/
+├── README.md
+├── requirements.txt
+├── simulations/
+│   ├── raft/
+│   │   ├── raft.py              # Raft simulation
+│   │   └── raft.md              # Raft explained
+│   ├── paxos/
+│   │   ├── paxos.py             # Paxos simulation
+│   │   └── paxos.md             # Paxos explained
+│   └── gossip/
+│       ├── gossip.py            # Gossip simulation
+│       └── gossip.md            # Gossip explained
+├── shared/
+│   ├── node.py                  # Base node class
+│   ├── network.py               # Simulated network with delays, drops, partitions
+│   └── visualizer.py            # Pygame visualization engine
+└── docs/
+    ├── what-is-consensus.md     # The problem these algorithms solve
+    └── comparison.md            # Raft vs Paxos vs Gossip — when to use which
+```
+
+---
+
+Simple Example — Raft Simulation
+
+Run the Raft simulation:
+
+```bash
+python simulations/raft/raft.py
+```
+
+You see five nodes on screen. One is highlighted in gold — the leader. The leader is receiving client requests (small colored squares that appear at the top of the screen) and replicating them to followers. Messages appear as colored lines between nodes. Each node's log grows visually as entries are committed. A counter shows the number of committed entries.
+
+Click on the leader. It turns gray — crashed. The simulation continues. Within half a second, the remaining nodes detect the timeout. A timer bar fills up on each follower. One follower's timer fills first — it becomes a candidate, turns orange, and requests votes. Messages fly from the candidate to the other nodes. The candidate collects votes. When it has a majority, it turns gold. A new leader. The system continues processing requests. No data was lost. The committed counter never decreased.
+
+That's Raft in 30 seconds. You've seen what pages of academic papers try to explain.
+
+---
+
+Why I Named It Concordia
+
+Concordia is Latin. It means harmony, agreement, unity of heart and mind.
+
+Consensus is literally the act of coming to agreement. But Concordia captures something more than just the technical definition. It captures the feeling of watching five independent nodes, each making their own decisions, somehow converging on the same truth. Messages flying. Timers ticking. Leaders emerging from elections. The system finding harmony without anyone being in charge.
+
+The word has history. In Roman mythology, Concordia was the goddess of agreement in marriage and society. She represented the peaceful union of separate entities — exactly what distributed consensus achieves.
+
+I considered other names. Omoja, inspired by Umoja — Swahili for unity. Beautiful, deeply African. Amani — Swahili for peace, because consensus is essentially peace among nodes. Pactum — Latin for covenant, the binding agreement between separate parties. But Concordia won because it sounds like what it is. Scholarly enough for computer science. Elegant enough for a product. And it perfectly captures the heart of the project: helping people understand how many computers learn to act as one.
+
+---
+
+Why This Matters to Me
+
+I build systems that have to agree. When I deploy a change to a cluster, every node has to agree on the new state. When a leader fails, the remaining nodes have to agree on the new leader. When data replicates across servers, they have to agree on the order of operations. Consensus is not theoretical for me. It's what I debug at 2 AM when an election fails and half the cluster splits off.
+
+I learned these algorithms by reading the papers, then building them from scratch. The building part is what actually made me understand. Watching a leader election happen, with my own code, with my own eyes — that's when it clicked. The paper described the protocol. The simulation showed me why the protocol works.
+
+Concordia is how I share that. Reading a paper about Raft is one thing. Watching a leader election happen in real time, with animated messages and colored nodes responding to failures you create with a mouse click — that's something else entirely. I built these simulations for myself first. Now they're here for anyone who learns the way I do: by seeing the messages fly.
+
+---
